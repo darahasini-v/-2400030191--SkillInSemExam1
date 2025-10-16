@@ -1,0 +1,72 @@
+import React, { useState } from "react";
+
+export default function WeatherApp() {
+  const [city, setCity] = useState("");
+  const [weather, setWeather] = useState(null);
+  const [error, setError] = useState("");
+
+  const API_KEY = "YOUR_OPENWEATHERMAP_API_KEY"; // Replace with your own API key
+
+  const fetchWeather = async (e) => {
+    e.preventDefault();
+    if (!city) return;
+
+    try {
+      const res = await fetch(
+        `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`
+      );
+      const data = await res.json();
+
+      if (data.cod !== 200) {
+        setError("City not found!");
+        setWeather(null);
+        return;
+      }
+
+      setWeather({
+        name: data.name,
+        temp: data.main.temp,
+        humidity: data.main.humidity,
+        condition: data.weather[0].main,
+      });
+      setError("");
+    } catch {
+      setError("Failed to fetch weather data");
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-blue-50 text-gray-800 p-6">
+      <h1 className="text-3xl font-bold mb-6">🌦 Weather App</h1>
+
+      <form onSubmit={fetchWeather} className="flex space-x-3 mb-6">
+        <input
+          type="text"
+          placeholder="Enter city name"
+          value={city}
+          onChange={(e) => setCity(e.target.value)}
+          className="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none"
+        />
+        <button
+          type="submit"
+          className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600"
+        >
+          Search
+        </button>
+      </form>
+
+      {error && <p className="text-red-500">{error}</p>}
+
+      {weather && (
+        <div className="bg-white shadow-lg rounded-2xl p-6 text-center">
+          <h2 className="text-2xl font-semibold">{weather.name}</h2>
+          <p className="text-lg mt-2">
+            🌡 Temperature: <span className="font-bold">{weather.temp} °C</span>
+          </p>
+          <p>💧 Humidity: {weather.humidity}%</p>
+          <p>🌤 Condition: {weather.condition}</p>
+        </div>
+      )}
+    </div>
+  );
+}
